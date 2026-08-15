@@ -1,0 +1,60 @@
+version: "3.9"
+
+# Gestor de Contenedores (Producto 1: Docker y Docker Compose) para
+# garantizar la paridad de entornos entre desarrolladores y producción.
+
+services:
+  db:
+    image: postgres:16
+    container_name: pg-despacho-pagares
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-despacho_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-EstructuraSeguraPostgres2026}
+      POSTGRES_DB: ${DB_NAME:-db_pagares_auditoria}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pagares_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - red_legal_app
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: pagare-service
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-despacho_admin}
+      DB_PASSWORD: ${DB_PASSWORD:-EstructuraSeguraPostgres2026}
+      DB_NAME: ${DB_NAME:-db_pagares_auditoria}
+      JWT_SECRET: ${JWT_SECRET:-fca876a3821d46b7a918a2e49c71bc98910a24127c5e2d1a}
+      JWT_EXPIRATION: 8h
+      THIRD_PARTY_SOAP_WSDL: https://www.dataaccess.com/webservicesserver/NumberConversion.wso?WSDL
+      FRONTEND_ORIGIN: "*"
+    ports:
+      - "8080:3000"
+    volumes:
+      - pagares_pdfs:/app/storage
+    networks:
+      - red_legal_app
+
+networks:
+  red_legal_app:
+    driver: bridge
+
+volumes:
+  pagares_pgdata:
+  pagares_pdfs:
