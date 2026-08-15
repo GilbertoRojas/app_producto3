@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Despacho de Abogados — Pagarés</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <h1>Sistema de Generación, Consulta y Auditoría de Pagarés</h1>
+  <div class="usuario" id="usuarioActual"></div>
+</header>
+
+<nav id="menu" class="oculto">
+  <button data-vista="nuevo" class="activo">Nuevo pagaré</button>
+  <button data-vista="consulta">Consulta</button>
+  <button data-vista="auditoria">Auditoría</button>
+  <button id="btnSalir" style="margin-left:auto;">Cerrar sesión</button>
+</nav>
+
+<main>
+
+  <!-- VISTA LOGIN -->
+  <section id="vista-login" class="vista activa">
+    <div class="tarjeta" style="max-width:420px;margin:60px auto;">
+      <h2>Iniciar sesión</h2>
+      <div id="mensajeLogin"></div>
+      <form id="formLogin">
+        <div class="full">
+          <label>Correo electrónico</label>
+          <input type="email" id="loginEmail" required />
+        </div>
+        <div class="full">
+          <label>Contraseña</label>
+          <input type="password" id="loginPassword" required />
+        </div>
+        <div class="full">
+          <button class="primario" type="submit">Entrar</button>
+        </div>
+      </form>
+      <p style="font-size:0.8rem;color:#666;margin-top:14px;">
+        ¿No tiene cuenta? <a href="#" id="irRegistro">Registrarse como abogado del despacho</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- VISTA REGISTRO -->
+  <section id="vista-registro" class="vista">
+    <div class="tarjeta" style="max-width:460px;margin:60px auto;">
+      <h2>Registro de abogado</h2>
+      <div id="mensajeRegistro"></div>
+      <form id="formRegistro">
+        <div class="full">
+          <label>Nombre completo</label>
+          <input type="text" id="regNombre" required />
+        </div>
+        <div class="full">
+          <label>Correo electrónico</label>
+          <input type="email" id="regEmail" required />
+        </div>
+        <div class="full">
+          <label>Cédula profesional</label>
+          <input type="text" id="regCedula" required />
+        </div>
+        <div class="full">
+          <label>Contraseña (mín. 8, una mayúscula y un número)</label>
+          <input type="password" id="regPassword" required />
+        </div>
+        <div class="full">
+          <button class="primario" type="submit">Crear cuenta</button>
+        </div>
+      </form>
+      <p style="font-size:0.8rem;color:#666;margin-top:14px;">
+        <a href="#" id="irLogin">Volver a inicio de sesión</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- VISTA NUEVO PAGARÉ -->
+  <section id="vista-nuevo" class="vista">
+    <div class="tarjeta">
+      <h2>Generar nuevo pagaré (Art. 170 LGTOC)</h2>
+      <div id="mensajeNuevo"></div>
+      <form id="formPagare">
+        <div>
+          <label>Tipo de pagaré</label>
+          <select id="pgTipo">
+            <option value="general">General</option>
+            <option value="arrendamiento">Derivado de arrendamiento</option>
+            <option value="mutuo">Derivado de mutuo</option>
+          </select>
+        </div>
+        <div>
+          <label>Número de expediente</label>
+          <input type="text" id="pgExpediente" required />
+        </div>
+        <div>
+          <label>Nombre del deudor</label>
+          <input type="text" id="pgDeudor" required />
+        </div>
+        <div>
+          <label>Nombre del aval (opcional)</label>
+          <input type="text" id="pgAval" />
+        </div>
+        <div>
+          <label>Beneficiario (a quien se hará el pago)</label>
+          <input type="text" id="pgBeneficiario" required />
+        </div>
+        <div>
+          <label>Monto (MXN)</label>
+          <input type="number" step="0.01" min="0.01" id="pgMonto" required />
+        </div>
+        <div>
+          <label>Lugar de suscripción</label>
+          <input type="text" id="pgLugarSuscripcion" required />
+        </div>
+        <div>
+          <label>Fecha de suscripción</label>
+          <input type="date" id="pgFechaSuscripcion" required />
+        </div>
+        <div>
+          <label>Lugar de pago</label>
+          <input type="text" id="pgLugarPago" required />
+        </div>
+        <div>
+          <label>Fecha de vencimiento</label>
+          <input type="date" id="pgFechaVencimiento" required />
+        </div>
+        <div class="full">
+          <button class="primario" type="submit">Generar pagaré y PDF</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- VISTA CONSULTA -->
+  <section id="vista-consulta" class="vista">
+    <div class="tarjeta">
+      <h2>Consulta de pagarés</h2>
+      <div class="filtros">
+        <div>
+          <label>Expediente</label>
+          <input type="text" id="filtroExpediente" placeholder="2026-AR-15" />
+        </div>
+        <div><button class="secundario" id="btnFiltrar">Buscar</button></div>
+      </div>
+      <div id="mensajeConsulta"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Expediente</th><th>Deudor</th><th>Beneficiario</th><th>Monto</th>
+            <th>Vencimiento</th><th>Art. 170</th><th>PDF</th>
+          </tr>
+        </thead>
+        <tbody id="tablaPagares"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VISTA AUDITORÍA -->
+  <section id="vista-auditoria" class="vista">
+    <div class="tarjeta">
+      <h2>Bitácora de auditoría</h2>
+      <table>
+        <thead><tr><th>Fecha</th><th>Abogado</th><th>Acción</th><th>Detalle</th></tr></thead>
+        <tbody id="tablaAuditoria"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>Universidad Tecnológica de Puebla — Desarrollo Web Integral — Producto 3</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
